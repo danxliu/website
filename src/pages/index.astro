@@ -1,7 +1,32 @@
 ---
+import type { ImageMetadata } from "astro";
 import BaseHead from "../components/BaseHead.astro";
 import Header from "../components/Header.astro";
 import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
+
+const friendImages = import.meta.glob<{ default: ImageMetadata }>(
+  "../assets/friends/*.{png,jpg,jpeg,gif,webp}",
+  { eager: true }
+);
+
+function getFriendImage(file: string): ImageMetadata {
+  const mod = friendImages[`../assets/friends/${file}`];
+  if (!mod) {
+    throw new Error(`Missing friend image: ${file}`);
+  }
+  return mod.default;
+}
+
+const friends = [
+  { href: "https://danxliu.com/", file: "daniel.png", alt: "Daniel" },
+  { href: "https://joewang.me/", file: "joe.png", alt: "Joe" },
+  { href: "https://chenghao.li/", file: "chenghao.png", alt: "Chenghao" },
+  { href: "https://sawansri.com/", file: "sawan.png", alt: "Sawan" },
+  { href: "https://chamburr.com/", file: "han.png", alt: "Han" },
+  { href: "https://aly.sh/", file: "albert.png", alt: "Albert" },
+  { href: "https://jaysa.net/", file: "jaysa.jpg", alt: "Jaysa" },
+  { href: "https://ocf.io/", file: "ocf.png", alt: "OCF" },
+].map(({ href, file, alt }) => ({ href, alt, img: getFriendImage(file) }));
 ---
 
 <!doctype html>
@@ -12,40 +37,31 @@ import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
   <body>
     <Header />
     <main>
-      <h1>About Me</h1>
-      <p>Welcome to my website!</p>
+      <h1>about</h1>
       <p>
-        My name is Daniel Liu. I'm a Senior at UC Berkeley majoring in Computer
-        Science, graduating in Spring 2026. At school, I'm a staff member of the <a
-          href="https://ocf.io"
-          target="_blank">Open Computing Facility</a
-        >.
+      My name is Daniel Liu. I graduated from UC Berkeley with a B.A. in Computer Science in 2026.
       </p>
       <p>
-        I am a previous intern at a few large tech companies, including TikTok,
-        Amazon, and IBM.
+      I'm my spare time, I enjoy swimming, table tennis, fishing, and video games.
       </p>
       <p>
-        When I go outside (rarely), I enjoy hiking, swimming, and table tennis.
-        Inside, I play way too many video games, mostly fps (cs2) or open world
-        survival games (minecraft, valheim, ark). I could also be working on my
-        homelab or rewriting my Linux dotfiles.
+      Welcome to my website :)
       </p>
-      <h2>Socials</h2>
+      <h2>socials</h2>
       <ul>
-        <li>
-          email: <a href="mailto:danielliu@berkeley.edu"
-            >danielliu@berkeley.edu</a
-          >
-        </li>
+        <li>email: <a href="mailto:danielliu@berkeley.edu">danielliu@berkeley.edu</a></li>
         <li>github: <a href="https://github.com/danxliu">danxliu</a></li>
+        <li>linkedin: <a href="https://www.linkedin.com/in/dxliu/">dxliu</a></li>
         <li>discord: untrustedaccount</li>
-        <li>
-          steam: <a href="https://steamcommunity.com/id/untrusted_account"
-            >untrusted_account</a
-          >
-        </li>
       </ul>
+      <h2>friends</h2>
+      {
+        friends.map(({ href, alt, img }) => (
+          <a href={href}><img src={img.src} width={img.width} height={img.height} alt={alt} /></a>
+        ))
+      }
+      <h2>fun</h2>
+      <a href="https://dragcave.net/view/dng9B"><img src="https://dragcave.net/image/dng9B.gif" style="border-width:0"/></a>
     </main>
   </body>
 </html>
