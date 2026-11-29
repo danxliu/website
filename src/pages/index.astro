@@ -3,65 +3,148 @@ import type { ImageMetadata } from "astro";
 import BaseHead from "../components/BaseHead.astro";
 import Header from "../components/Header.astro";
 import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
+import { getSteamShowcase, type SteamShowcaseResult } from "../lib/steam";
 
 const friendImages = import.meta.glob<{ default: ImageMetadata }>(
-  "../assets/friends/*.{png,jpg,jpeg,gif,webp}",
-  { eager: true }
+    "../assets/friends/*.{png,jpg,jpeg,gif,webp}",
+    { eager: true },
 );
 
 function getFriendImage(file: string): ImageMetadata {
-  const mod = friendImages[`../assets/friends/${file}`];
-  if (!mod) {
-    throw new Error(`Missing friend image: ${file}`);
-  }
-  return mod.default;
+    const mod = friendImages[`../assets/friends/${file}`];
+    if (!mod) {
+        throw new Error(`Missing friend image: ${file}`);
+    }
+    return mod.default;
 }
 
 const friends = [
-  { href: "https://danxliu.com/", file: "daniel.png", alt: "Daniel" },
-  { href: "https://joewang.me/", file: "joe.png", alt: "Joe" },
-  { href: "https://chenghao.li/", file: "chenghao.png", alt: "Chenghao" },
-  { href: "https://sawansri.com/", file: "sawan.png", alt: "Sawan" },
-  { href: "https://chamburr.com/", file: "han.png", alt: "Han" },
-  { href: "https://aly.sh/", file: "albert.png", alt: "Albert" },
-  { href: "https://jaysa.net/", file: "jaysa.jpg", alt: "Jaysa" },
-  { href: "https://ocf.io/", file: "ocf.png", alt: "OCF" },
+    { href: "https://danxliu.com/", file: "daniel.png", alt: "Daniel" },
+    { href: "https://joewang.me/", file: "joe.png", alt: "Joe" },
+    { href: "https://chenghao.li/", file: "chenghao.png", alt: "Chenghao" },
+    { href: "https://sawansri.com/", file: "sawan.png", alt: "Sawan" },
+    { href: "https://chamburr.com/", file: "han.png", alt: "Han" },
+    { href: "https://aly.sh/", file: "albert.png", alt: "Albert" },
+    { href: "https://jaysa.net/", file: "jaysa.jpg", alt: "Jaysa" },
+    { href: "https://ocf.io/", file: "ocf.png", alt: "OCF" },
 ].map(({ href, file, alt }) => ({ href, alt, img: getFriendImage(file) }));
+
+let steamShowcase: SteamShowcaseResult | null = null;
+try {
+    steamShowcase = await getSteamShowcase("untrusted_account");
+} catch {
+    steamShowcase = null;
+}
 ---
 
 <!doctype html>
 <html lang="en">
-  <head>
-    <BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-  </head>
-  <body>
-    <Header />
-    <main>
-      <h1>about</h1>
-      <p>
-      My name is Daniel Liu. I graduated from UC Berkeley with a B.A. in Computer Science in 2026.
-      </p>
-      <p>
-      I'm my spare time, I enjoy swimming, table tennis, fishing, and video games.
-      </p>
-      <p>
-      Welcome to my website :)
-      </p>
-      <h2>socials</h2>
-      <ul>
-        <li>email: <a href="mailto:danielliu@berkeley.edu">danielliu@berkeley.edu</a></li>
-        <li>github: <a href="https://github.com/danxliu">danxliu</a></li>
-        <li>linkedin: <a href="https://www.linkedin.com/in/dxliu/">dxliu</a></li>
-        <li>discord: untrustedaccount</li>
-      </ul>
-      <h2>friends</h2>
-      {
-        friends.map(({ href, alt, img }) => (
-          <a href={href}><img src={img.src} width={img.width} height={img.height} alt={alt} /></a>
-        ))
-      }
-      <h2>fun</h2>
-      <a href="https://dragcave.net/view/dng9B"><img src="https://dragcave.net/image/dng9B.gif" style="border-width:0"/></a>
-    </main>
-  </body>
+    <head>
+        <BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+    </head>
+    <body>
+        <Header />
+        <main>
+            <h1>about</h1>
+            <p>
+                My name is Daniel Liu. I graduated from UC Berkeley with a B.A.
+                in Computer Science in 2026.
+            </p>
+            <p>
+                I'm my spare time, I enjoy swimming, table tennis, fishing, and
+                video games.
+            </p>
+            <p>Welcome to my website :)</p>
+            <h2>socials</h2>
+            <ul>
+                <li>
+                    email:{" "}
+                    <a href="mailto:danielliu@berkeley.edu">
+                        danielliu@berkeley.edu
+                    </a>
+                </li>
+                <li>
+                    github: <a href="https://github.com/danxliu">danxliu</a>
+                </li>
+                <li>
+                    linkedin:{" "}
+                    <a href="https://www.linkedin.com/in/dxliu/">dxliu</a>
+                </li>
+                <li>discord: untrustedaccount</li>
+            </ul>
+            <h2>friends</h2>
+            {friends.map(({ href, alt, img }) => (
+                <a href={href}>
+                    <img
+                        src={img.src}
+                        width={img.width}
+                        height={img.height}
+                        alt={alt}
+                    />
+                </a>
+            ))}
+            <h2>fun</h2>
+            {steamShowcase && steamShowcase.items.length > 0 && (
+                <div>
+                    <p>
+                        <a href={`${steamShowcase.profileUrl}inventory/`}>
+                            inventory
+                        </a>
+                        {steamShowcase.totalItems !== undefined && (
+                            <small> ({steamShowcase.totalItems} items)</small>
+                        )}
+                    </p>
+                    <div>
+                        {steamShowcase.items.map((item) => (
+                            <a
+                                class="steam-showcase-item"
+                                href={item.href}
+                                style={
+                                    item.borderColor
+                                        ? `border-color: ${item.borderColor};`
+                                        : undefined
+                                }
+                            >
+                                <img
+                                    src={item.image}
+                                    srcset={item.srcset}
+                                    alt="Steam inventory item"
+                                    width="64"
+                                    height="64"
+                                    loading="lazy"
+                                />
+                            </a>
+                        ))}
+                    </div>
+                </div>
+            )}
+            <br />
+            <a href="https://dragcave.net/view/dng9B">
+                <img
+                    src="https://dragcave.net/image/dng9B.gif"
+                    style="border-width:0"
+                />
+            </a>
+            <a href="https://dragcave.net/view/Khd5e">
+                <img
+                    src="https://dragcave.net/image/Khd5e.gif"
+                    style="border-width:0"
+                />
+            </a>
+        </main>
+        <style>
+            .steam-showcase-item {
+                display: inline-flex;
+                padding: 0.25rem;
+                border: 1px solid var(--accent);
+                text-decoration: none;
+            }
+            .steam-showcase-item img {
+                display: block;
+                width: 64px;
+                height: 64px;
+                object-fit: contain;
+            }
+        </style>
+    </body>
 </html>

@@ -52,12 +52,12 @@ main {
 }
 
 a {
-  color: inherit;
-  text-decoration: underline;
+  color: var(--accent);
+  text-decoration: none;
 }
 
 a:hover {
-  color: var(--accent);
+  color: var(--green);
 }
 
 small,
