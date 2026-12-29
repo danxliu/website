@@ -4,6 +4,7 @@ import BaseHead from "../components/BaseHead.astro";
 import Header from "../components/Header.astro";
 import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
 import { getSteamShowcase, type SteamShowcaseResult } from "../lib/steam";
+import dragons from "../data/dragons.json";
 
 const friendImages = import.meta.glob<{ default: ImageMetadata }>(
     "../assets/friends/*.{png,jpg,jpeg,gif,webp}",
@@ -118,19 +119,19 @@ try {
                     </div>
                 </div>
             )}
-            <br />
-            <a href="https://dragcave.net/view/dng9B">
-                <img
-                    src="https://dragcave.net/image/dng9B.gif"
-                    style="border-width:0"
-                />
-            </a>
-            <a href="https://dragcave.net/view/Khd5e">
-                <img
-                    src="https://dragcave.net/image/Khd5e.gif"
-                    style="border-width:0"
-                />
-            </a>
+            {dragons.length > 0 && (
+                <div class="dragon-grid">
+                    {dragons.map((code) => (
+                        <a href={`https://dragcave.net/view/${code}`}>
+                            <img
+                                src={`https://dragcave.net/image/${code}.gif`}
+                                alt={`Dragon ${code}`}
+                                loading="lazy"
+                            />
+                        </a>
+                    ))}
+                </div>
+            )}
         </main>
         <style>
             .steam-showcase-item {
@@ -144,6 +145,19 @@ try {
                 width: 64px;
                 height: 64px;
                 object-fit: contain;
+            }
+            .dragon-grid {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.25rem;
+                align-items: flex-end;
+            }
+            .dragon-grid img {
+                display: block;
+                flex: 0 0 auto;
+                border-width: 0;
+                image-rendering: crisp-edges;
+                image-rendering: pixelated;
             }
         </style>
     </body>
